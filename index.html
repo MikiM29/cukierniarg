@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cukiernia Ryszard Gembiak</title>
+    <!-- FAVICON -->
+    <link rel="icon" href="logo1.png" type="image/png">
+    <!-- FONT IMPORT -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-deep-navy: #0D1B2A; 
+            --bg-navy: #1A2238;      
+            --accent-navy: #26355D;  
+            --bg-white: #F8F9FA;     
+            --text-light: #F5F5F5;   
+            --pure-white: #FFFFFF;   
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            user-select: none; -webkit-user-select: none;
+        }
+
+        body.no-scroll { overflow: hidden !important; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-deep-navy);
+            color: var(--text-light);
+            overflow-x: hidden;
+            scroll-behavior: auto;
+            cursor: none;
+        }
+        
+        a, button, input, textarea { cursor: none; }
+
+        /* ----- PRELOADER ----- */
+        #preloader {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: var(--bg-deep-navy); z-index: 999999; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 0.4s ease, visibility 0.4s ease; 
+        }
+        #preloader.hidden { opacity: 0; visibility: hidden; }
+        .loader-logo-container { position: relative; width: 300px; height: auto; margin-bottom: 2rem; }
+        .loader-logo-container img { width: 100%; height: auto; object-fit: contain; filter: brightness(1.25); }
+        .logo-empty { filter: grayscale(100%) brightness(180%) opacity(30%); display: block; }
+        .logo-filled { position: absolute; bottom: 0; left: 0; width: 100%; clip-path: inset(100% 0 0 0); animation: fillUp 1s cubic-bezier(0.25, 1, 0.5, 1) forwards; filter: brightness(1.25); }
+        @keyframes fillUp { 0% { clip-path: inset(100% 0 0 0); } 100% { clip-path: inset(0 0 0 0); } }
+        .loader-text { font-family: 'Syne', sans-serif; color: var(--pure-white); font-size: 1.2rem; font-weight: 700; letter-spacing: 4px; }
+
+        /* ----- KURSOR DESKTOP ----- */
+        .cursor {
+            position: fixed; top: 0; left: 0; width: 20px; height: 20px;
+            background-color: var(--pure-white); border-radius: 50%; pointer-events: none;
+            mix-blend-mode: difference; z-index: 9999999;
+            transition: width 0.3s cubic-bezier(0.25, 1, 0.5, 1), height 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .cursor.hovered { width: 70px; height: 70px; }
+
+        /* ----- NAWIGACJA DESKTOP ----- */
+        .navbar {
+            position: fixed; top: 0; left: 0; width: 100%; padding: 2rem 4rem;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 10000; mix-blend-mode: difference; color: var(--pure-white); pointer-events: none;
+        }
+        .navbar .menu { display: flex; gap: 2rem; pointer-events: auto; align-items: center; }
+        .navbar .menu a { color: var(--pure-white); text-decoration: none; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; position: relative; transition: opacity 0.3s ease; }
+        .navbar .menu a:hover { opacity: 0.7; }
+
+        .nav-right { display: flex; align-items: center; gap: 2.5rem; pointer-events: auto; }
+        .nav-socials { display: flex; gap: 1rem; }
+        .nav-socials a { color: var(--pure-white); display: flex; align-items: center; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .nav-socials svg { width: 24px; height: 24px; fill: currentColor; }
+        .nav-socials a:hover { transform: translateY(-5px) scale(1.15); }
+        
+        /* LOGO - DUŻE I WYRAŹNE */
+        .navbar .logo img { 
+            height: 80px; /* Zwiększono diametralnie wysokość loga */
+            width: auto; 
+            object-fit: contain; 
+            filter: brightness(1.3); 
+            transition: transform 0.4s ease; 
+        }
+        .navbar .logo:hover img { transform: scale(1.05); }
+
+        /* HAMBURGER MENU */
+        .hamburger { display: none; flex-direction: column; gap: 6px; pointer-events: auto; cursor: pointer; z-index: 10001; }
+        .hamburger span { width: 30px; height: 2px; background-color: var(--pure-white); transition: all 0.3s ease; }
+        
+        .mobile-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: var(--bg-deep-navy); z-index: 10000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2rem;
+            opacity: 0; visibility: hidden; transition: all 0.5s ease;
+        }
+        .mobile-overlay.active { opacity: 1; visibility: visible; }
+        .mobile-overlay a { color: var(--pure-white); text-decoration: none; font-family: 'Syne', sans-serif; font-size: 2rem; text-transform: uppercase; letter-spacing: 2px; pointer-events: auto; }
+
+        /* ----- SEKCJE ----- */
+        .panel { 
+            position: sticky; top: 0; height: 100vh; width: 100vw; 
+            display: flex; flex-direction: column; justify-content: center; 
+            overflow: hidden; box-shadow: 0 -15px 40px rgba(0,0,0,0.5); 
+        }
+
+        /* 1. HERO */
+        .p1 { color: var(--pure-white); align-items: center; text-align: center; background-color: var(--bg-deep-navy); padding: 0 5%; }
+        .bg-video { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; object-fit: cover; z-index: -2; pointer-events: none; }
+        .video-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(13, 27, 42, 0.6); z-index: -1; }
+        .water-text-container { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 5vw; line-height: 1.1; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; pointer-events: auto; padding: 2rem; width: 100%; margin: 0 auto; }
+        .water-line { display: block; transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1); will-change: transform; }
+
+        /* 2. O NAS */
+        .p2 { background: var(--bg-white); color: var(--bg-deep-navy); flex-direction: row; }
+        .about-content { width: 45%; padding: 0 5% 0 10%; display: flex; flex-direction: column; justify-content: center; }
+        .about-content h2 { font-family: 'Syne', sans-serif; font-size: 4rem; margin-bottom: 2rem; color: var(--bg-deep-navy); }
+        .about-content p { font-size: 1.2rem; line-height: 1.8; margin-bottom: 2rem; font-weight: 500; }
+        
+        .about-cards-container { width: 55%; height: 100%; display: flex; justify-content: center; align-items: center; position: relative; pointer-events: auto; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .about-cards-container:hover { transform: scale(1.05); }
+        .card-img { position: absolute; width: 320px; height: 460px; object-fit: cover; border-radius: 15px; box-shadow: 0 25px 50px rgba(0,0,0,0.2); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); opacity: 0; transform: translateY(150px) scale(0.9); }
+        
+        .reveal.active .card-img:nth-child(1) { opacity: 1; transform: translateX(-65%) translateY(20px) rotate(-10deg); z-index: 1; }
+        .reveal.active .card-img:nth-child(2) { opacity: 1; transform: translateX(0) translateY(-20px) rotate(0deg); z-index: 3; box-shadow: 0 30px 60px rgba(0,0,0,0.4); }
+        .reveal.active .card-img:nth-child(3) { opacity: 1; transform: translateX(65%) translateY(20px) rotate(10deg); z-index: 2; }
+
+        /* 3. OFERTY */
+        .p3 { background: var(--bg-navy); padding: 0 10%; align-items: center; }
+        .p3 h2 { font-family: 'Syne', sans-serif; font-size: 4rem; margin-bottom: 4rem; text-align: center; color: var(--pure-white); }
+        .pdf-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; width: 100%; max-width: 1000px; }
+        .pdf-card { background: var(--bg-deep-navy); border: 1px solid rgba(255, 255, 255, 0.05); padding: 3rem; border-radius: 12px; text-decoration: none; color: var(--pure-white); display: flex; justify-content: space-between; align-items: center; transition: all 0.4s ease; }
+        .pdf-card:hover { background: var(--accent-navy); transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0,0,0,0.4); border-color: rgba(255, 255, 255, 0.2); }
+        .pdf-card h3 { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 700; }
+        .pdf-card p { font-size: 0.9rem; color: var(--text-light); margin-top: 0.5rem; }
+        .pdf-icon { font-size: 2rem; transition: transform 0.4s ease; }
+        .pdf-card:hover .pdf-icon { transform: translateX(10px); }
+
+        /* 4. LOKALIZACJE */
+        .p4 { background: var(--bg-white); padding: 0 10%; align-items: center; }
+        .p4 h2 { font-family: 'Syne', sans-serif; font-size: 4rem; margin-bottom: 4rem; text-align: center; color: var(--bg-deep-navy); }
+        .loc-grid { display: flex; gap: 2rem; justify-content: center; width: 100%; max-width: 1000px; }
+        .loc-card { text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--pure-white); width: 50%; padding: 4rem 3rem; border-radius: 12px; text-align: center; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 10px 30px rgba(0,0,0,0.05); transition: all 0.4s ease; }
+        .loc-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); border-color: var(--accent-navy); }
+        .loc-pin { width: 40px; height: 40px; fill: var(--accent-navy); margin-bottom: 1.5rem; transition: transform 0.4s ease; }
+        .loc-card:hover .loc-pin { transform: scale(1.2) translateY(-5px); }
+        .loc-card h3 { font-family: 'Syne', sans-serif; font-size: 2rem; color: var(--bg-deep-navy); margin-bottom: 1rem; }
+        .loc-card p { font-size: 1.1rem; color: var(--bg-deep-navy); opacity: 0.8; line-height: 1.6; }
+
+        /* 5. GODZINY OTWARCIA */
+        .p5 { background: var(--bg-deep-navy); padding: 10vh 10% 0 10%; align-items: center; } 
+        .p5 h2 { font-family: 'Syne', sans-serif; font-size: 4rem; margin-bottom: 0.5rem; text-align: center; color: var(--pure-white); }
+        
+        .live-clock { margin-bottom: 2rem; display: flex; justify-content: center; }
+        #realtime-clock { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 700; color: #C07953; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
+
+        .schedule-grid { width: 100%; max-width: 800px; display: flex; flex-direction: column; gap: 0.8rem; }
+        .schedule-row { 
+            background: var(--bg-white); display: flex; align-items: center; padding: 1.2rem 2.5rem; 
+            border-radius: 8px; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); 
+        }
+        .sch-dot, .sch-num, .sch-day, .sch-time { transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        
+        .schedule-row:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.3); border-color: var(--accent-navy); }
+        .schedule-row:hover .sch-dot { transform: scale(1.6); }
+        .schedule-row:hover .sch-num { transform: scale(1.05); }
+        .schedule-row:hover .sch-day { transform: scale(1.05); }
+        .schedule-row:hover .sch-time { transform: scale(1.05); }
+
+        .sch-dot { width: 10px; height: 10px; border-radius: 50%; background-color: var(--accent-navy); margin-right: 2rem; }
+        .sch-num { width: 10%; font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--bg-deep-navy); opacity: 0.3; }
+        .sch-day { width: 45%; font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--bg-deep-navy); text-transform: uppercase; letter-spacing: 1px; }
+        .sch-time { width: 45%; text-align: right; font-family: 'Montserrat', sans-serif; font-size: 1.1rem; font-weight: 600; color: var(--bg-deep-navy); opacity: 0.8; }
+        .sch-closed .sch-time { color: #C07953; opacity: 1; font-weight: 700; }
+
+        /* 6. KONTAKT */
+        .p6 { background: var(--bg-navy); align-items: center; text-align: center; justify-content: center; position: relative; }
+        .p6 h2 { font-family: 'Syne', sans-serif; font-size: 3.5rem; margin-bottom: 2rem; color: var(--pure-white); }
+        .contact-form { width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 1.5rem; margin: 0 auto 3rem auto; text-align: left; }
+        .contact-form input, .contact-form textarea { background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,0.3); color: var(--pure-white); padding: 12px 0; font-family: 'Montserrat', sans-serif; font-size: 1rem; outline: none; transition: border-color 0.3s; resize: none; }
+        .contact-form input::placeholder, .contact-form textarea::placeholder { color: var(--text-light); opacity: 0.6; }
+        .contact-form input:focus, .contact-form textarea:focus { border-bottom-color: var(--pure-white); }
+        .submit-btn { background: var(--pure-white); color: var(--bg-deep-navy); border: none; padding: 15px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; text-transform: uppercase; margin-top: 1rem; transition: all 0.4s ease; border-radius: 4px; }
+        .submit-btn:hover { background: var(--accent-navy); color: var(--pure-white); letter-spacing: 2px; }
+
+        .socials { display: flex; gap: 2.5rem; justify-content: center; margin-bottom: 3rem; }
+        .social-icon { color: var(--pure-white); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); display: flex; align-items: center; justify-content: center; }
+        .social-icon svg { width: 40px; height: 40px; fill: currentColor; }
+        .social-icon:hover { transform: translateY(-12px) scale(1.15); color: #C07953; }
+
+        .marquee-wrapper { position: absolute; bottom: 0; width: 100%; background: var(--accent-navy); color: var(--pure-white); padding: 1.5rem 0; overflow: hidden; white-space: nowrap; z-index: 10; pointer-events: none; }
+        .marquee { display: inline-block; font-size: 1.2rem; text-transform: uppercase; font-weight: 600; letter-spacing: 3px; animation: marquee 25s linear infinite; }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        /* ----- ANIMACJE REVEAL ----- */
+        .reveal { opacity: 0; transform: translateY(60px); transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        
+        .delay-1 { transition-delay: 0.1s; }
+        .delay-2 { transition-delay: 0.2s; }
+        .delay-3 { transition-delay: 0.3s; }
+        .delay-4 { transition-delay: 0.4s; }
+        .delay-5 { transition-delay: 0.5s; }
+        .delay-6 { transition-delay: 0.6s; }
+        .delay-7 { transition-delay: 0.7s; }
+
+        /* =========================================
+           W E R S J A   N A   T E L E F O N Y
+           ========================================= */
+        @media (max-width: 900px) {
+            
+            body, * { cursor: auto !important; }
+            .cursor { display: none !important; }
+            
+            .navbar .menu { display: none; }
+            .hamburger { display: flex; }
+            
+            /* DLA TELEFONÓW LOGO NADAL DUŻE ALE CIUT MNIEJSZE ABY NIE PSUC PASKA */
+            .navbar { padding: 1.5rem 2rem; mix-blend-mode: normal; background: var(--bg-deep-navy); }
+            .navbar .logo img { height: 50px; } 
+
+            .panel { position: relative; height: auto; min-height: 100vh; padding: 120px 5% 60px 5%; overflow: visible; box-shadow: none; }
+            
+            .water-text-container { font-size: 12vw; padding: 1rem; }
+            .p1 { padding-top: 30vh; }
+            h2 { font-size: 2.5rem !important; margin-bottom: 2rem !important; text-align: center; }
+            
+            .p2 { flex-direction: column; align-items: center; }
+            .about-content { width: 100%; padding: 0; text-align: center; margin-bottom: 3rem; }
+            .about-cards-container { width: 100%; height: 350px; perspective: none; }
+            .card-img { width: 200px; height: 300px; }
+            .reveal.active .card-img:nth-child(1) { transform: translateX(-40%) translateY(20px) rotate(-10deg); }
+            .reveal.active .card-img:nth-child(3) { transform: translateX(40%) translateY(20px) rotate(10deg); }
+            .about-cards-container:hover { transform: none; }
+
+            .pdf-grid, .loc-grid { grid-template-columns: 1fr; flex-direction: column; }
+            .loc-card { width: 100%; padding: 2rem 1.5rem; }
+
+            .p5 { padding-top: 100px; }
+            .schedule-row { padding: 1rem 1.5rem; }
+            .sch-num { display: none; } 
+            .sch-day { width: 50%; font-size: 1rem; }
+            .sch-time { width: 50%; font-size: 0.95rem; }
+            .sch-dot { margin-right: 1rem; }
+
+            .p6 { padding-bottom: 150px; } 
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <!-- PRELOADER -->
+    <div id="preloader">
+        <div class="loader-logo-container">
+            <img src="logo1.png" alt="Logo Empty" class="logo-empty">
+            <img src="logo1.png" alt="Logo Filled" class="logo-filled">
+        </div>
+        <div class="loader-text">
+            WCZYTYWANIE... <span id="loader-percent">0</span>%
+        </div>
+    </div>
+
+    <!-- CUSTOM KURSOR -->
+    <div class="cursor"></div>
+
+    <!-- MENU HAMBURGER (MOBILE) -->
+    <div class="mobile-overlay" id="mobileMenu">
+        <a href="#" data-target="1" class="mob-link">O NAS</a>
+        <a href="#" data-target="2" class="mob-link">OFERTY</a>
+        <a href="#" data-target="3" class="mob-link">LOKALIZACJE</a>
+        <a href="#" data-target="4" class="mob-link">GODZINY OTWARCIA</a>
+        <a href="#" data-target="5" class="mob-link">KONTAKT</a>
+    </div>
+
+    <!-- NAWIGACJA -->
+    <nav class="navbar">
+        <div class="menu">
+            <a href="#" class="hover-target" data-target="1">O NAS</a>
+            <a href="#" class="hover-target" data-target="2">OFERTY</a>
+            <a href="#" class="hover-target" data-target="3">LOKALIZACJE</a>
+            <a href="#" class="hover-target" data-target="4">GODZINY OTWARCIA</a>
+            <a href="#" class="hover-target" data-target="5">KONTAKT</a>
+        </div>
+        
+        <div class="hamburger" id="hamburgerBtn">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        
+        <div class="nav-right">
+            <div class="nav-socials">
+                <a href="https://facebook.com" target="_blank" class="hover-target"><svg viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.312h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg></a>
+                <a href="https://instagram.com" target="_blank" class="hover-target"><svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
+                <a href="mailto:cukierniarg@o2.pl" class="hover-target"><svg viewBox="0 0 24 24"><path d="M0 3v18h24v-18h-24zm6.623 7.929l-4.623 5.712v-9.458l4.623 3.746zm-4.141-5.929h19.035l-9.517 7.713-9.518-7.713zm5.694 7.188l3.824 3.099 3.83-3.104 5.612 6.817h-18.779l5.513-6.812zm9.208-1.264l4.616-3.741v9.348l-4.616-5.607z"/></svg></a>
+            </div>
+            <!-- GŁÓWNE LOGO WYEKSPONOWANE -->
+            <a href="#" class="logo hover-target" data-target="0">
+                <img src="logo1.png" alt="Logo Cukiernia">
+            </a>
+        </div>
+    </nav>
+
+    <main>
+        
+        <!-- SEKCJA 1: HERO -->
+        <section class="panel p1" id="home">
+            <video class="bg-video" autoplay loop muted playsinline>
+                <source src="film1.mp4" type="video/mp4">
+            </video>
+            <div class="video-overlay"></div>
+            <div class="water-text-container hover-target reveal delay-1" id="parallax-title">
+                <span class="water-line line-1">CUKIERNIA</span>
+                <span class="water-line line-2">RYSZARD GEMBIAK</span>
+            </div>
+        </section>
+
+        <!-- SEKCJA 2: O NAS -->
+        <section class="panel p2">
+            <div class="about-content">
+                <h2 class="reveal hover-target">Tradycja i Sztuka</h2>
+                <p class="reveal delay-1">Od lat dbamy o to, by na Wasze stoły trafiały wypieki absolutnie najwyższej jakości. Wykorzystujemy tylko naturalne składniki, opierając się na pilnie strzeżonych, rzemieślniczych recepturach.</p>
+                <p class="reveal delay-2">Cukiernictwo to dla nas nie tylko zawód – to sztuka, w którą wkładamy całe nasze serce.</p>
+            </div>
+            
+            <div class="about-cards-container reveal delay-1">
+                <img src="https://images.unsplash.com/photo-1555507036-ab1f40ce8892?q=80&w=1926&auto=format&fit=crop" class="card-img" alt="Cukiernia 1">
+                <img src="https://images.unsplash.com/photo-1608198093002-ad4e005484ec?q=80&w=2069&auto=format&fit=crop" class="card-img" alt="Cukiernia 2">
+                <img src="https://images.unsplash.com/photo-1587248720327-6eb725450db2?q=80&w=1964&auto=format&fit=crop" class="card-img" alt="Cukiernia 3">
+            </div>
+        </section>
+
+        <!-- SEKCJA 3: OFERTY -->
+        <section class="panel p3">
+            <h2 class="reveal hover-target">Katalog Ofert</h2>
+            <div class="pdf-grid">
+                <a href="pdf1.pdf" target="_blank" class="pdf-card hover-target reveal delay-1">
+                    <div><h3>Katalog Tortów</h3><p>Kliknij, aby otworzyć plik PDF</p></div><div class="pdf-icon">→</div>
+                </a>
+                <a href="pdf2.pdf" target="_blank" class="pdf-card hover-target reveal delay-2">
+                    <div><h3>Oferta Świąteczna</h3><p>Kliknij, aby otworzyć plik PDF</p></div><div class="pdf-icon">→</div>
+                </a>
+                <a href="pdf3.pdf" target="_blank" class="pdf-card hover-target reveal delay-3">
+                    <div><h3>Słodki Stół (Wesele)</h3><p>Kliknij, aby otworzyć plik PDF</p></div><div class="pdf-icon">→</div>
+                </a>
+                <a href="pdf4.pdf" target="_blank" class="pdf-card hover-target reveal delay-4">
+                    <div><h3>Zamówienia Firmowe</h3><p>Kliknij, aby otworzyć plik PDF</p></div><div class="pdf-icon">→</div>
+                </a>
+            </div>
+        </section>
+
+        <!-- SEKCJA 4: LOKALIZACJE -->
+        <section class="panel p4">
+            <h2 class="reveal hover-target">Nasze Lokalizacje</h2>
+            <div class="loc-grid reveal delay-1">
+                <a href="https://maps.app.goo.gl/gwGUTw8TwofrjxCGA" target="_blank" class="loc-card hover-target">
+                    <svg class="loc-pin" viewBox="0 0 24 24"><path d="M12 0c-4.198 0-8 3.403-8 7.602 0 4.198 3.469 9.21 8 16.398 4.531-7.188 8-12.2 8-16.398 0-4.199-3.801-7.602-8-7.602zm0 11c-1.657 0-3-1.343-3-3s1.343-3 3-3 3 1.343 3 3-1.343 3-3 3z"/></svg>
+                    <h3>KRZYŻOWNIKI<br>SMOCHOWICE</h3>
+                    <p>Kliknij, aby otworzyć mapę</p>
+                </a>
+                <a href="https://maps.app.goo.gl/crqnAGcbBrtp3uPS9" target="_blank" class="loc-card hover-target">
+                    <svg class="loc-pin" viewBox="0 0 24 24"><path d="M12 0c-4.198 0-8 3.403-8 7.602 0 4.198 3.469 9.21 8 16.398 4.531-7.188 8-12.2 8-16.398 0-4.199-3.801-7.602-8-7.602zm0 11c-1.657 0-3-1.343-3-3s1.343-3 3-3 3 1.343 3 3-1.343 3-3 3z"/></svg>
+                    <h3>TARNOWO<br>PODGÓRNE</h3>
+                    <p>Kliknij, aby otworzyć mapę</p>
+                </a>
+            </div>
+        </section>
+
+        <!-- SEKCJA 5: GODZINY OTWARCIA -->
+        <section class="panel p5">
+            <h2 class="reveal hover-target">Godziny Otwarcia</h2>
+            
+            <div class="live-clock hover-target reveal delay-1">
+                <span id="realtime-clock">00:00:00</span>
+            </div>
+
+            <div class="schedule-grid">
+                <div class="schedule-row hover-target reveal delay-1">
+                    <div class="sch-dot"></div>
+                    <span class="sch-num">01</span>
+                    <span class="sch-day">Poniedziałek</span>
+                    <span class="sch-time">09:00 – 17:00</span>
+                </div>
+                <div class="schedule-row hover-target reveal delay-2">
+                    <div class="sch-dot"></div>
+                    <span class="sch-num">02</span>
+                    <span class="sch-day">Wtorek</span>
+                    <span class="sch-time">09:00 – 17:00</span>
+                </div>
+                <div class="schedule-row hover-target reveal delay-3">
+                    <div class="sch-dot"></div>
+                    <span class="sch-num">03</span>
+                    <span class="sch-day">Środa</span>
+                    <span class="sch-time">09:00 – 17:00</span>
+                </div>
+                <div class="schedule-row hover-target reveal delay-4">
+                    <div class="sch-dot"></div>
+                    <span class="sch-num">04</span>
+                    <span class="sch-day">Czwartek</span>
+                    <span class="sch-time">09:00 – 17:00</span>
+                </div>
+                <div class="schedule-row hover-target reveal delay-5">
+                    <div class="sch-dot"></div>
+                    <span class="sch-num">05</span>
+                    <span class="sch-day">Piątek</span>
+                    <span class="sch-time">09:00 – 17:00</span>
+                </div>
+                <div class="schedule-row hover-target reveal delay-6">
+                    <div class="sch-dot"></div>
+                    <span class="sch-num">06</span>
+                    <span class="sch-day">Sobota</span>
+                    <span class="sch-time">08:00 – 15:00</span>
+                </div>
+                <div class="schedule-row sch-closed hover-target reveal delay-7">
+                    <div class="sch-dot"></div>
+                    <span class="sch-num">07</span>
+                    <span class="sch-day">Niedziela</span>
+                    <span class="sch-time">09:00 – 14:00</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKCJA 6: KONTAKT -->
+        <section class="panel p6">
+            <h2 class="reveal hover-target">Napisz do nas</h2>
+            <form action="https://formspree.io/f/TWÓJ_KOD_FORMSPREE" method="POST" class="contact-form reveal delay-1">
+                <input type="text" name="name" placeholder="Twoje imię i nazwisko" required class="hover-target">
+                <input type="email" name="email" placeholder="Twój adres e-mail" required class="hover-target">
+                <textarea name="message" rows="4" placeholder="Treść wiadomości..." required class="hover-target"></textarea>
+                <button type="submit" class="submit-btn hover-target">Wyślij wiadomość</button>
+            </form>
+
+            <div class="socials reveal delay-2">
+                <a href="https://www.facebook.com/profile.php?id=100057593374330" target="_blank" class="social-icon hover-target"><svg viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.312h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg></a>
+                <a href="https://www.instagram.com/cukiernia.candybar/" target="_blank" class="social-icon hover-target"><svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
+                <a href="mailto:cukierniarg@o2.pl" class="social-icon hover-target"><svg viewBox="0 0 24 24"><path d="M0 3v18h24v-18h-24zm6.623 7.929l-4.623 5.712v-9.458l4.623 3.746zm-4.141-5.929h19.035l-9.517 7.713-9.518-7.713zm5.694 7.188l3.824 3.099 3.83-3.104 5.612 6.817h-18.779l5.513-6.812zm9.208-1.264l4.616-3.741v9.348l-4.616-5.607z"/></svg></a>
+            </div>
+            
+            <div class="marquee-wrapper">
+                <div class="marquee">
+                    <span>✦ ŚWIEŻE WYPIEKI CODZIENNIE ✦ 100% NATURALNE SKŁADNIKI ✦ MISTRZOWSKIE WYKONANIE ✦ NAJLEPSZA JAKOŚĆ </span>
+                    <span>✦ ŚWIEŻE WYPIEKI CODZIENNIE ✦ 100% NATURALNE SKŁADNIKI ✦ MISTRZOWSKIE WYKONANIE ✦ NAJLEPSZA JAKOŚĆ </span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // ----- PRELOADER -----
+        const preloader = document.getElementById('preloader');
+        const percentText = document.getElementById('loader-percent');
+        let percent = 0;
+        const interval = setInterval(() => {
+            percent += 1;
+            percentText.innerText = percent;
+            if (percent >= 100) clearInterval(interval);
+        }, 10); 
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                preloader.classList.add('hidden');
+                document.body.classList.remove('no-scroll');
+            }, 1200);
+        });
+
+        // ----- HAMBURGER MENU (MOBILE) -----
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const mobLinks = document.querySelectorAll('.mob-link');
+
+        hamburgerBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('active');
+        });
+
+        mobLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                mobileMenu.classList.remove('active');
+                
+                // Tradycyjny zjazd dla urządzeń mobilnych
+                if(window.innerWidth <= 900) {
+                    const targetIndex = link.getAttribute('data-target');
+                    const targetSection = document.querySelectorAll('.panel')[targetIndex];
+                    if(targetSection) {
+                        window.scrollTo({
+                            top: targetSection.offsetTop,
+                            behavior: 'smooth'
+                        });
+                    }
+                }
+            });
+        });
+
+        // ----- ZEGAR CZASU RZECZYWISTEGO -----
+        function updateClock() {
+            const clockEl = document.getElementById('realtime-clock');
+            if(!clockEl) return;
+            const now = new Date();
+            const options = { timeZone: 'Europe/Warsaw', hour12: false, hour: '2-digit', minute:'2-digit', second:'2-digit' };
+            clockEl.textContent = now.toLocaleTimeString('pl-PL', options);
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // ----- KURSOR (TYLKO DESKTOP) -----
+        const cursor = document.querySelector('.cursor');
+        if (window.matchMedia("(pointer: fine)").matches) {
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
+            });
+            const hoverTargets = document.querySelectorAll('.hover-target, a, input, textarea, button, .about-cards-container');
+            hoverTargets.forEach(target => {
+                target.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
+                target.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
+            });
+        }
+
+        // ----- PARALLAX TYTUŁU -----
+        const titleContainer = document.getElementById('parallax-title');
+        const line1 = document.querySelector('.line-1');
+        const line2 = document.querySelector('.line-2');
+        if (window.matchMedia("(pointer: fine)").matches) {
+            titleContainer.addEventListener('mousemove', (e) => {
+                const rect = titleContainer.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const distanceX = e.clientX - centerX;
+                const distanceY = e.clientY - centerY;
+                line1.style.transition = 'none'; line2.style.transition = 'none';
+                line1.style.transform = `translate(${distanceX * 0.04}px, ${distanceY * 0.05}px)`;
+                line2.style.transform = `translate(${distanceX * 0.02}px, ${distanceY * 0.03}px)`;
+            });
+            titleContainer.addEventListener('mouseleave', () => {
+                line1.style.transition = 'transform 0.6s cubic-bezier(0.25, 1, 0.5, 1)';
+                line2.style.transition = 'transform 0.6s cubic-bezier(0.25, 1, 0.5, 1)';
+                line1.style.transform = `translate(0px, 0px)`;
+                line2.style.transform = `translate(0px, 0px)`;
+            });
+        }
+
+        // ----- CUSTOMOWY SCROLL MENU (DESKTOP) -----
+        function smoothScrollTo(targetPosition, duration) {
+            const startPosition = window.pageYOffset;
+            const distance = targetPosition - startPosition;
+            let startTime = null;
+            function animation(currentTime) {
+                if (startTime === null) startTime = currentTime;
+                const timeElapsed = currentTime - startTime;
+                const progress = Math.min(timeElapsed / duration, 1);
+                const ease = progress < 0.5 ? 8 * progress * progress * progress * progress : 1 - Math.pow(-2 * progress + 2, 4) / 2;
+                window.scrollTo(0, startPosition + distance * ease);
+                if (timeElapsed < duration) requestAnimationFrame(animation);
+            }
+            requestAnimationFrame(animation);
+        }
+
+        const navLinks = document.querySelectorAll('.navbar .menu a');
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                if(link.getAttribute('target') === '_blank' || link.getAttribute('href').startsWith('mailto')) return;
+                e.preventDefault();
+                if(window.innerWidth > 900) {
+                    const targetIndex = link.getAttribute('data-target');
+                    const scrollPosition = targetIndex * window.innerHeight;
+                    smoothScrollTo(scrollPosition, 1200);
+                }
+            });
+        });
+
+        // ----- ANIMACJE REVEAL -----
+        const revealElements = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.2 }); 
+        revealElements.forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
